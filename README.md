@@ -10,7 +10,21 @@ The robot moves a red block to the center of the table, presses a button and ret
 
 [Watch or download the full MP4](https://github.com/Minghe111/rmbench-memory-labeling/raw/refs/heads/main/assets/rmbench-rollout.mp4) · 21.72 s · RMBench simulation · Front mat · Seed 4
 
-By step **209**, the environment has registered one press. At step **350**, it confirms a successful return. The toolkit lets you trace the starting location, the press and the return as separate facts.
+The simulator's counter changes from 0 to 1 between frames **207 and 208**. The return first registers on frame **350**. Inspect the [six indexed events](examples/rollout-events.json) or open [the interactive replay](examples/review.html) locally after cloning. The viewer lets you step through the original video one frame at a time.
+
+## What would a reviewer miss with uniform sampling?
+
+Across **600 demonstrations and 12 tasks**, 73,010 candidate decisions reduce to **24,083 review points** when we keep one example of each handoff and retain both endpoints. A handoff records the previous and current memory IDs, the original and revised subtask intervals, and the supervision flags.
+
+At the same review budget, uniform sampling captured **3,136 of 9,058** changes in memory text. Handoff selection captured **9,058 of 9,058**. It uses the annotation structure to select points. The text comparison runs afterwards.
+
+![Uniform and handoff selection compared at the same budget](assets/review-coverage.svg)
+
+We also read **1,350 referenced camera images** from 50 block-return demonstrations. All 50 HDF5 file digests matched the source manifest. The annotations lacked pixel digests, so a second decode checked the values computed on the first pass.
+
+These results measure review coverage and image consistency. Human review time, label correctness and robot success require separate evaluation. The rollout above illustrates how to inspect a boundary. The counts come from the archived training annotations.
+
+[Evaluation protocol](references/handoff-audit.md) · [Per-task results](examples/review-summary.json) · [Review sampler](scripts/audit_handoffs.py) · [RGB verification](scripts/verify_rgb.py)
 
 ## Try it locally
 
@@ -21,6 +35,8 @@ git clone https://github.com/Minghe111/rmbench-memory-labeling.git
 cd rmbench-memory-labeling
 python scripts/validate_annotation.py examples/semantic-review.json
 python examples/trace_memory.py
+python scripts/audit_handoffs.py examples/semantic-review.json --frames
+python -m unittest discover -s tests
 ```
 
 The validator checks 22 facts across [three synthetic tasks](examples/semantic-review.json). **19 appear in supervised memory targets.** The trace shows which three are missing and which memory snapshot each decision reads.
@@ -60,7 +76,9 @@ Check the images against each claim. The validator checks fact lifetimes, clause
 
 ## 中文说明
 
-上面是 RMBench 仿真中一次完整的三视角回放。机器人把红色方块移到桌面中央，按下按钮，再把方块送回最初的前垫。第 209 步，环境已记录一次按键。第 350 步，环境判定归位成功。标注时要分开记录方块的初始位置、按键结果和归位结果。
+上面是 RMBench 仿真中一次完整的三视角回放。机器人把红色方块移到桌面中央，按下按钮，再把方块送回最初的前垫。第 207 帧按键计数还是 0，第 208 帧首次变成 1，第 350 帧首次显示归位成功。标注时要分开记录方块的初始位置、按键结果和归位结果。
+
+下载仓库后用浏览器打开[交互展示页](examples/review.html)，可以逐帧查看三机位录像，并切换 12 个任务的抽样结果。按记忆和子任务的交接位置选取审阅点，600 条示范从 73,010 个候选点减少到 24,083 个，覆盖了全部 9,058 次记忆文字变化。同等数量的等距抽样覆盖了 3,136 次。原始标注和训练样本保持不变。
 
 命令行示例使用单独构造的短轨迹，方便逐帧检查哪些事实进入了训练样本。运行 `python examples/trace_memory.py` 可以逐条查看采样结果。检查真实轨迹时，先对照三路相机画面确定动作起点、完成时刻和交接时刻，再把英文记忆中的每句话对应到具体证据帧。
 

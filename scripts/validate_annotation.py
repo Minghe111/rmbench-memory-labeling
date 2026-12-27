@@ -49,7 +49,7 @@ def integer(value, lower, upper, where):
     return value
 
 
-def evidence(value, frame, where):
+def evidence(value, frame, where, checksums):
     items = rows(value, where)
     require(items, where, 'a known observation requires at least one evidence image')
     seen = set()
@@ -64,6 +64,11 @@ def evidence(value, frame, where):
             checksum = text(item['sha256'], loc + '.sha256')
             require(re.fullmatch(r'[0-9a-fA-F]{64}', checksum) is not None,
                     loc + '.sha256', 'expected 64 hexadecimal characters')
+            key = (observed, camera)
+            digest = checksum.lower()
+            known, origin = checksums.setdefault(key, (digest, loc + '.sha256'))
+            require(digest == known, loc + '.sha256',
+                    f'conflicting RGB checksum for {camera} frame {observed}, first declared at {origin}')
         seen.add((observed, camera))
 
 
@@ -95,7 +100,7 @@ def original_segments(value, key, where):
     return segments
 
 
-def validate_stages(value, segments, count, where, totals):
+def validate_stages(value, segments, count, where, totals, checksums):
     entries = rows(value, where)
     require(not entries or segments, where, 'stage indices need source_subtasks')
     used = set()
@@ -115,11 +120,11 @@ def validate_stages(value, segments, count, where, totals):
                 totals['null_clocks'] += 1
                 continue
             frame = integer(present, 0, count - 1, loc + '.' + clock)
-            evidence(support.get(clock), frame, loc + '.evidence.' + clock)
+            evidence(support.get(clock), frame, loc + '.evidence.' + clock, checksums)
         totals['stages'] += 1
 
 
-def snapshot_frames(value, count, scope, where):
+def snapshot_frames(value, count, scope, where, checksums):
     frames = []
     for i, raw in enumerate(rows(value, where)):
         loc = f'{where}[{i}]'
@@ -127,7 +132,7 @@ def snapshot_frames(value, count, scope, where):
         lower = frames[-1] + 1 if frames else 0
         frame = integer(row.get('frame'), lower, count - 1, loc + '.frame')
         text(row.get('memory'), loc + '.memory')
-        evidence(row.get('evidence'), frame, loc + '.evidence')
+        evidence(row.get('evidence'), frame, loc + '.evidence', checksums)
         frames.append(frame)
     require(frames, where, 'expected at least one Memory snapshot')
     if scope == 'complete':
@@ -174,7 +179,7 @@ def validate_decisions(value, snapshots, count, scope, where):
     return len(entries)
 
 
-def fact_intervals(value, count, where):
+def fact_intervals(value, count, where, checksums):
     facts = {}
     by_property = defaultdict(list)
     entries = rows(value, where)
@@ -194,11 +199,11 @@ def fact_intervals(value, count, where):
         start = integer(row.get('start'), 0, count - 1, loc + '.start')
         declared_end = field(row, 'end', loc)
         end = count if declared_end is None else integer(declared_end, start + 1, count, loc + '.end')
-        evidence(row.get('evidence'), start, loc + '.evidence')
+        evidence(row.get('evidence'), start, loc + '.evidence', checksums)
         end_support = row.get('end_evidence', [])
         if end < count or end_support != []:
             require(declared_end is not None, loc, 'a fact with no end cannot declare end evidence')
-            evidence(end_support, min(end, count - 1), loc + '.end_evidence')
+            evidence(end_support, min(end, count - 1), loc + '.end_evidence', checksums)
             require(max(item['frame'] for item in end_support) >= start, loc,
                     'end evidence must reach the fact start or later')
         facts[fact_id] = (start, end, required_in_memory)
@@ -238,7 +243,7 @@ def snapshot_claims(snapshot, frame, end, facts, where):
     return referenced, len(entries)
 
 
-def validate_fact_review(ep, frames, count, where, totals):
+def validate_fact_review(ep, frames, count, where, totals, checksums):
     snapshots = ep['snapshots']
     if 'facts' not in ep:
         require('review_end' not in ep and all('claims' not in row for row in snapshots), where,
@@ -251,7 +256,7 @@ def validate_fact_review(ep, frames, count, where, totals):
         require(frames[-1] < review_end, where, 'snapshots must be before review_end')
         if 'decisions' in ep:
             require(ep['decisions'][-1]['frame'] < review_end, where, 'decisions must be before review_end')
-    facts = fact_intervals(ep['facts'], count, where + '.facts')
+    facts = fact_intervals(ep['facts'], count, where + '.facts', checksums)
     required = [(fact_id, start, stop) for fact_id, (start, stop, needed) in facts.items() if needed]
     referenced = {}
     for i, (snapshot, frame, end) in enumerate(zip(snapshots, frames, frames[1:] + [review_end])):
@@ -301,11 +306,13 @@ def validate(document, official_annotations):
                     'recorded spans or text differ from the supplied official annotations')
             compared.add(group)
             totals['compared_episodes'] += 1
-        validate_stages(ep.get('stages', []), segments, count, loc + '.stages', totals)
-        frames = snapshot_frames(ep.get('snapshots'), count, scope, loc + '.snapshots')
+        # References to the same camera frame must agree within this trajectory.
+        checksums = {}
+        validate_stages(ep.get('stages', []), segments, count, loc + '.stages', totals, checksums)
+        frames = snapshot_frames(ep.get('snapshots'), count, scope, loc + '.snapshots', checksums)
         if 'decisions' in ep:
             totals['decisions'] += validate_decisions(ep['decisions'], frames, count, scope, loc + '.decisions')
-        validate_fact_review(ep, frames, count, loc, totals)
+        validate_fact_review(ep, frames, count, loc, totals, checksums)
         totals['snapshots'] += len(frames)
         totals[scope + '_episodes'] += 1
     require(compared == official_annotations.keys(), 'official annotations',

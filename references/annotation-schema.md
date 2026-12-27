@@ -51,4 +51,4 @@ python3 scripts/validate_annotation.py review.json \
   --official-annotations cover_blocks demo_clean path/to/language_annotation.json
 ```
 
-校验器能定位未生效、已过期、重叠冲突和错误的前序引用。图像是否支持所记事实，以及英文的意思是否和引用一致，仍由逐句复核确定。脚本仅校验证据哈希的格式。
+校验器能定位未生效、已过期、重叠冲突和错误的前序引用。图像是否支持所记事实，以及英文的意思是否和引用一致，仍由逐句复核确定。同一轨迹内，同一相机、同一帧的不同引用如果提供了 RGB 校验值，校验值必须相同，十六进制字母不区分大小写。缺少校验值的旧标注仍可读取。使用 [verify_rgb.py](../scripts/verify_rgb.py) 可直接从 HDF5 读取证据图像并比对已声明的校验值。抽查决策和终帧约定见[交接审阅方法](handoff-audit.md)。

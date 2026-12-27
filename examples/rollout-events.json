@@ -1,0 +1,122 @@
+{
+  "schema": "rmbench.rollout-events.v1",
+  "video": "assets/rmbench-rollout.mp4",
+  "sha256": "8dd94b7e9b26c8ef925ed4eae271c119d4f81cc2badae74175fb7dc7ffb3ab66",
+  "task": "put_back_block",
+  "seed": 4,
+  "fps": {
+    "num": 50,
+    "den": 3
+  },
+  "frame_count": 362,
+  "last_step": 350,
+  "tail_hold_frames": 11,
+  "source": "rendered_rollout",
+  "scope_en": "Frames refer to the published simulation video in display order, starting at zero. Each image combines three camera views and a status overlay. No raw HDF5 frame IDs, model memory outputs or training decisions are supplied.",
+  "scope_zh": "帧号从 0 开始，按公开视频的播放顺序计数。画面包含三路相机和状态叠字。原始 HDF5 帧号、模型记忆输出及训练决策均未提供。",
+  "clock_en": "time_s marks the video frame start. seek_s selects its midpoint. sim_s follows the displayed simulator clock. Frames 351–361 hold step 350.",
+  "clock_zh": "time_s 是视频帧起点，seek_s 是跳转用的帧中点，sim_s 取自画面中的仿真时钟。第 351–361 帧保持第 350 步的终止画面。",
+  "events": [
+    {
+      "id": "origin",
+      "frame": 0,
+      "step": 0,
+      "time_s": 0,
+      "seek_s": 0.03,
+      "sim_s": 0,
+      "press_count": 0,
+      "success_visible": false,
+      "evidence": "camera",
+      "views": [
+        "head"
+      ],
+      "title_en": "Front mat",
+      "title_zh": "初始位置",
+      "en": "The red block starts on the blue mat nearest the front edge of the table.",
+      "zh": "红色方块起初位于桌前侧的蓝垫上。"
+    },
+    {
+      "id": "center",
+      "frame": 153,
+      "step": 153,
+      "time_s": 9.18,
+      "seek_s": 9.21,
+      "sim_s": 9.18,
+      "press_count": 0,
+      "success_visible": false,
+      "evidence": "camera",
+      "views": [
+        "head",
+        "right_wrist"
+      ],
+      "title_en": "Block at center",
+      "title_zh": "方块在桌心",
+      "en": "The block is now between the four mats. The front mat is empty.",
+      "zh": "方块已移到四张垫子之间，前垫空了。"
+    },
+    {
+      "id": "before_press",
+      "frame": 207,
+      "step": 207,
+      "time_s": 12.42,
+      "seek_s": 12.45,
+      "sim_s": 12.42,
+      "press_count": 0,
+      "success_visible": false,
+      "evidence": "overlay",
+      "views": [],
+      "title_en": "Press count still zero",
+      "title_zh": "按键计数仍为 0",
+      "en": "The left gripper is over the button. The counter at the bottom still reads zero.",
+      "zh": "左夹爪位于按钮上方，画面下方的按键计数仍为 0。"
+    },
+    {
+      "id": "press",
+      "frame": 208,
+      "step": 208,
+      "time_s": 12.48,
+      "seek_s": 12.51,
+      "sim_s": 12.48,
+      "press_count": 1,
+      "success_visible": false,
+      "evidence": "overlay",
+      "views": [],
+      "title_en": "First recorded press",
+      "title_zh": "按键计数变为 1",
+      "en": "The counter first shows one press. The exact onset of contact would require separate evidence.",
+      "zh": "画面下方的按键计数首次变为 1。这个时点可以确认按键结果，接触起点需要另行判断。"
+    },
+    {
+      "id": "before_return",
+      "frame": 349,
+      "step": 349,
+      "time_s": 20.94,
+      "seek_s": 20.97,
+      "sim_s": 20.94,
+      "press_count": 1,
+      "success_visible": false,
+      "evidence": "overlay",
+      "views": [],
+      "title_en": "Return still unconfirmed",
+      "title_zh": "归位尚未确认",
+      "en": "The block is over the front mat. The lower right corner has no success message yet.",
+      "zh": "方块已在前垫上方，画面右下角还没有显示归位成功。"
+    },
+    {
+      "id": "return",
+      "frame": 350,
+      "step": 350,
+      "time_s": 21,
+      "seek_s": 21.03,
+      "sim_s": 20.98,
+      "press_count": 1,
+      "success_visible": true,
+      "evidence": "overlay",
+      "views": [],
+      "title_en": "Return confirmed",
+      "title_zh": "归位成功",
+      "en": "The success message first appears at step 350. The simulator reads 20.98 s and the video frame begins at 21.00 s.",
+      "zh": "第 350 步首次显示“归位成功”。仿真时钟为 20.98 秒，视频帧起点为 21.00 秒。"
+    }
+  ]
+}

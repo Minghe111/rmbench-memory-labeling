@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 390" width="1060" height="390" role="img"><title>Coverage at the same 24,083 review points</title><rect width="1060" height="390" fill="#F4F8F7"/><g font-family="Segoe UI,Arial,sans-serif" fill="#102E36">
+<text x="32" y="43" font-size="29" font-weight="700" fill="#102E36" text-anchor="start">Which memory changes would a reviewer see?</text>
+<text x="32" y="79" font-size="18" font-weight="500" fill="#506C74" text-anchor="start">600 demonstrations   /   12 tasks   /   24,083 review points per method</text>
+<rect x="34" y="104" width="21.000" height="14" fill="#A45C39"/>
+<text x="64" y="117" font-size="16" font-weight="400" fill="#102E36" text-anchor="start">Uniform by decision index</text>
+<rect x="317" y="104" width="21.000" height="14" fill="#006F66"/>
+<text x="349" y="117" font-size="16" font-weight="400" fill="#102E36" text-anchor="start">Handoff selection</text>
+<text x="836" y="117" font-size="16" font-weight="600" fill="#A45C39" text-anchor="end">Uniform</text>
+<text x="1022" y="117" font-size="16" font-weight="600" fill="#006F66" text-anchor="end">Handoff</text>
+<text x="32" y="165" font-size="20" font-weight="650" fill="#102E36" text-anchor="start">Memory text changes</text>
+<text x="32" y="188" font-size="14" font-weight="400" fill="#506C74" text-anchor="start">Compared with previous decision</text>
+<rect x="332" y="150" width="355.000" height="14" fill="#DFE9E8"/>
+<rect x="332" y="150" width="122.906" height="14" fill="#A45C39"/>
+<rect x="332" y="171" width="355.000" height="14" fill="#DFE9E8"/>
+<rect x="332" y="171" width="355.000" height="14" fill="#006F66"/>
+<text x="836" y="175" font-size="22" font-weight="600" fill="#A45C39" text-anchor="end">3,136</text>
+<text x="1022" y="175" font-size="22" font-weight="700" fill="#006F66" text-anchor="end">9,058 / 9,058</text>
+<text x="32" y="237" font-size="20" font-weight="650" fill="#102E36" text-anchor="start">Distinct handoffs</text>
+<text x="32" y="260" font-size="14" font-weight="400" fill="#506C74" text-anchor="start">Includes previous memory and stage IDs</text>
+<rect x="332" y="222" width="355.000" height="14" fill="#DFE9E8"/>
+<rect x="332" y="222" width="224.427" height="14" fill="#A45C39"/>
+<rect x="332" y="243" width="355.000" height="14" fill="#DFE9E8"/>
+<rect x="332" y="243" width="355.000" height="14" fill="#006F66"/>
+<text x="836" y="247" font-size="22" font-weight="600" fill="#A45C39" text-anchor="end">15,225</text>
+<text x="1022" y="247" font-size="22" font-weight="700" fill="#006F66" text-anchor="end">24,083 / 24,083</text>
+<text x="32" y="309" font-size="20" font-weight="650" fill="#102E36" text-anchor="start">Memory snapshots</text>
+<text x="32" y="332" font-size="14" font-weight="400" fill="#506C74" text-anchor="start">Across all recorded decisions</text>
+<rect x="332" y="294" width="355.000" height="14" fill="#DFE9E8"/>
+<rect x="332" y="294" width="332.128" height="14" fill="#A45C39"/>
+<rect x="332" y="315" width="355.000" height="14" fill="#DFE9E8"/>
+<rect x="332" y="315" width="355.000" height="14" fill="#006F66"/>
+<text x="836" y="319" font-size="22" font-weight="600" fill="#A45C39" text-anchor="end">9,468</text>
+<text x="1022" y="319" font-size="22" font-weight="700" fill="#006F66" text-anchor="end">10,120 / 10,120</text>
+<text x="32" y="373" font-size="16" font-weight="400" fill="#506C74" text-anchor="start">Counts describe annotation coverage. They do not measure label correctness, review time or robot success.</text>
+</g></svg>
