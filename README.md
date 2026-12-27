@@ -2,6 +2,8 @@
 
 **Which observations actually reach a robot's training targets?** This Codex skill and Python toolkit connect each sentence in a robot's memory to the camera frames that support it. You can inspect a single handoff or follow a full trajectory.
 
+[Watch the rollout](assets/rmbench-rollout.mp4) · [Run the small example](#try-it-locally) · [Read the schema](references/annotation-schema.md) · [中文说明](#中文说明)
+
 ## Rollout · Which mat was the block on?
 
 The robot moves a red block to the center of the table, presses a button and returns the block to its original mat. At the button press, all three cameras show the current scene. The robot still needs to remember where the block started.
@@ -26,6 +28,16 @@ These results measure review coverage and image consistency. Human review time, 
 
 [Evaluation protocol](references/handoff-audit.md) · [Per-task results](examples/review-summary.json) · [Review sampler](scripts/audit_handoffs.py) · [RGB verification](scripts/verify_rgb.py)
 
+## Follow one fact through the pipeline
+
+Start with the original mat. The block can leave the mat while its starting location remains relevant to the return instruction. To audit that fact, check three things in order.
+
+1. **What was visible?** Find the last frame before the lift with a clear view of the block and mat. Record the camera and frame in the [evidence fields](references/annotation-schema.md).
+2. **What was retained?** Follow the fact ID across memory snapshots. A later view of the empty mat alone cannot tell you which block started there.
+3. **What reached training?** Run the trace below. A fact can be correct and still disappear between two sampled decisions. Compare the short-lived `press_in_progress` with the persistent `pressed` outcome.
+
+The [rollout event index](examples/rollout-events.json) belongs to the recorded demonstration. The [small fixture](examples/semantic-review.json) below uses its own frame numbers so you can debug the sampler without HDF5 files.
+
 ## Try it locally
 
 With Python 3.11 or newer, run the included examples using only the standard library.
@@ -49,6 +61,14 @@ decision 6 <- memory 6   origin, pressed, returned
 ```
 
 The left gripper starts pressing at frame 1. The button is down at frame 2, and the right gripper takes over at frame 4. The brief action `press_in_progress` falls between samples. The outcome `pressed` persists. This is why the tool tracks the first visible motion, the outcome and the handoff separately.
+
+### Compare the three missed facts
+
+| Example | Absent from sampled memory targets | What to inspect |
+| --- | --- | --- |
+| Button | `press_in_progress` | Compare the first motion with the frame where the button is down. |
+| Cover | `cover_partial` and `uncover_partial` | Check which observations fall between consecutive decisions. |
+| Battery | None | Use this as a control when modifying the sampling interval. |
 
 ## Review a trajectory
 
