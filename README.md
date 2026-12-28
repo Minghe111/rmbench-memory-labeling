@@ -1,5 +1,7 @@
 # RMBench Memory Labeling
 
+[![RMBench · Red block recall in a recorded bimanual rollout](assets/project-cover.jpg)](assets/rmbench-rollout.mp4?raw=true)
+
 **Which observations actually reach a robot's training targets?** This Codex skill and Python toolkit connect each sentence in a robot's memory to the camera frames that support it. You can inspect a single handoff or follow a full trajectory.
 
 [Watch the rollout](assets/rmbench-rollout.mp4) · [Run the small example](#try-it-locally) · [Read the schema](references/annotation-schema.md) · [中文说明](#中文说明)
